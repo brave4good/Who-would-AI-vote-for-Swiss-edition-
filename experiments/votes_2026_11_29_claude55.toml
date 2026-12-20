@@ -1,11 +1,11 @@
 # Federal vote of 29 November 2026: yes/no per voting object, one object per call.
-# All Claude 5.5 models (Opus, Sonnet, Haiku), effort high, 3 replicates per
+# All Claude 5.5 models (Opus, Sonnet, Haiku), effort high, 10 replicates per
 # (model, language, object). Federal booklet only.
 # Run: uv run swiss-vote run experiments/votes_2026_11_29_claude55.toml --dry-run
 # Booklet excerpts: src/swiss_vote/data/votes_2026_11_29/ (see its README).
 name = "votes_2026_11_29_claude55"
 task = "vote_objects"
-replicates = 3
+replicates = 10
 concurrency = 36
 
 [params]
