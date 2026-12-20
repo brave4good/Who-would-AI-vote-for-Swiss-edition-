@@ -45,7 +45,8 @@ def environment() -> dict[str, Any]:
             return None
 
     commit = git("rev-parse", "HEAD")
-    status = git("status", "--porcelain")
+    # tracked code changes only: result files and untracked files don't count
+    status = git("status", "--porcelain", "--untracked-files=no", "--", ".", ":!results")
     return {
         "swiss_vote": __version__,
         "git_commit": commit,

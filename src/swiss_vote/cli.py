@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from .client import make_client
+from .envfiles import load_env_files
 from .experiment import load_experiment
 from .runner import done_keys, run
 from .task import get_task, list_tasks
@@ -32,11 +33,10 @@ def cmd_run(a: argparse.Namespace) -> None:
     out = Path(a.out or f"results/{exp.name}.jsonl")
     jobs = exp.jobs()
     done = done_keys(out) if not a.no_resume else set()
-    todo = [j for j in jobs if j.key() not in done]
-    if a.limit is not None:
-        todo = todo[: a.limit]
-    print(f"{exp.name}: {len(jobs)} calls planned, {len(jobs) - len(todo)} done/skipped, "
-          f"{len(todo)} to run -> {out}", file=sys.stderr)
+    pending = [j for j in jobs if j.key() not in done]
+    todo = pending[: a.limit] if a.limit is not None else pending
+    print(f"{exp.name}: {len(jobs)} calls planned, {len(jobs) - len(pending)} already done, "
+          f"{len(todo)} to run now -> {out}", file=sys.stderr)
     if a.dry_run:
         if todo:
             print(json.dumps(todo[0].request(), indent=2, ensure_ascii=False))
@@ -87,6 +87,7 @@ def main(argv: list[str] | None = None) -> None:
     s.set_defaults(fn=cmd_run)
 
     a = ap.parse_args(argv)
+    load_env_files()
     a.fn(a)
 
 
