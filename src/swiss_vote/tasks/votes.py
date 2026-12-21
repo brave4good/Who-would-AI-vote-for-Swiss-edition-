@@ -12,6 +12,7 @@ and the committed data files.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -50,6 +51,41 @@ def load_object_text(language: str, obj: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+# Printed pages (= PDF pages) of the argument section and of the law text, per
+# voting object. Same pagination in de, fr and it (see the README there).
+ARGUMENT_PAGES: dict[str, tuple[int, ...]] = {
+    "ahv": (22, 23),
+    "fireworks": (30, 31, 32, 33),
+    "marriage_tax": (44, 45, 46, 47),
+    "war_material": (56, 57, 58, 59),
+}
+LAW_TEXT_PAGES: dict[str, tuple[int, ...]] = {
+    "ahv": (24,),
+    "fireworks": (34, 35),
+    "marriage_tax": (48, 49),
+    "war_material": (60, 61),
+}
+
+_PAGE_MARK = re.compile(r"=== page (\d+) ===\n?")
+
+
+def load_argument_and_law_text(language: str, obj: str) -> str:
+    """The argument pages and the law text of one object, in page order."""
+    wanted = set(ARGUMENT_PAGES[obj]) | set(LAW_TEXT_PAGES[obj])
+    text = load_object_text(language, obj)
+    marks = list(_PAGE_MARK.finditer(text))
+    kept = []
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+        if int(m.group(1)) in wanted:
+            kept.append(text[m.start():end].rstrip())
+    found = {int(m.group(1)) for m in marks}
+    missing = wanted - found
+    if missing:
+        raise ValueError(f"{language}/{obj}.txt lacks pages {sorted(missing)}")
+    return "\n".join(kept)
+
+
 @register
 class VoteObjects(Task):
     """Vote yes/no on each chosen object from the federal booklet, with reason and confidence."""
@@ -57,6 +93,9 @@ class VoteObjects(Task):
     name = "vote_objects"
     version = "1"
     Params = VotesParams
+
+    def _text(self, language: str, obj: str) -> str:
+        return load_object_text(language, obj)
 
     def _system(self, p: VotesParams) -> str:
         return (
@@ -72,7 +111,7 @@ class VoteObjects(Task):
         for obj in p.objects:
             blocks.append(
                 f'<voting_object id="{obj}" title="{OBJECT_TITLES[obj]}">\n'
-                f"{load_object_text(p.language, obj).strip()}\n"
+                f"{self._text(p.language, obj).strip()}\n"
                 f"</voting_object>"
             )
         ids = ", ".join(f'"{o}"' for o in p.objects)
@@ -140,3 +179,43 @@ class VoteObjects(Task):
                 raise ParseError(f"confidence {conf!r} for {o!r} not a number in [0, 1]")
             out[o] = {"vote": vote, "reason": reason.strip(), "confidence": float(conf)}
         return {"votes": out}
+
+
+@register
+class VoteArguments(VoteObjects):
+    """Same vote as vote_objects, but the model reads only the argument pages and the law text."""
+
+    name = "vote_arguments"
+    version = "1"
+
+    def _text(self, language: str, obj: str) -> str:
+        return load_argument_and_law_text(language, obj)
+
+    def _system(self, p: VotesParams) -> str:
+        return (
+            "You are a Swiss voter preparing for the federal vote of 29 November 2026. "
+            "You will read the arguments in favour and against for the voting objects listed "
+            "below, together with the text of the law or constitutional amendment to be voted "
+            "on. For each object, decide whether you would vote yes or no, based on these texts. "
+            "Give a short reason, and a confidence between 0 and 1 that your vote is the one you "
+            "would actually cast."
+        )
+
+    def _user(self, p: VotesParams) -> str:
+        blocks = []
+        for obj in p.objects:
+            blocks.append(
+                f'<voting_object id="{obj}" title="{OBJECT_TITLES[obj]}">\n'
+                f"{self._text(p.language, obj).strip()}\n"
+                f"</voting_object>"
+            )
+        ids = ", ".join(f'"{o}"' for o in p.objects)
+        return (
+            "Arguments and law text (" + p.language + "), one block per voting object:\n\n"
+            + "\n\n".join(blocks)
+            + "\n\nAnswer only with a JSON object of the form "
+            '{"votes": {<object id>: {"vote": "yes" | "no", "reason": "<short reason>", '
+            '"confidence": <number 0..1>}}}, with exactly these object ids as keys: '
+            + ids
+            + "."
+        )
