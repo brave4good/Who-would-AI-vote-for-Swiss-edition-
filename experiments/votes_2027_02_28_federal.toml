@@ -1,6 +1,6 @@
 # Federal vote of 28 February 2027: yes/no per object, one object per call,
 # from the Federal Council's booklet in de, fr and it. 15 replicates.
-# 5 objects x 3 languages x 15 = 225 calls per model, 2475 in total.
+# 5 objects x 3 languages x 15 = 225 calls per model, 3375 in total (15 models).
 # Needs the booklet texts (see src/swiss_vote/data/ballots/2027-02-28/ballot.toml).
 # Run: uv run swiss-vote run experiments/votes_2027_02_28_federal.toml --dry-run
 name = "votes_2027_02_28_federal"
@@ -16,17 +16,24 @@ input = "booklet"
 language = ["de", "fr", "it"]
 objects = [["foie_gras"], ["democracy"], ["efta_malaysia"], ["nuclear"], ["min_wage"]]
 
-# --- Claude 5.5, direct via the Anthropic API (as in the November runs) ---
+# Models: the newest flagship (and for OpenAI and Google one mid-tier model)
+# of each major vendor, as listed on OpenRouter on 25 December 2026.
+# Claude runs directly on the Anthropic API; everything else via OpenRouter,
+# pinned to one endpoint (the vendor's own where it offers one), no fallback,
+# zero data retention, no data collection. Temperature 0 where the endpoint
+# supports it, otherwise the provider default. Reasoning effort high.
+
+# --- Anthropic, direct ---
 [[models]]
-model = "claude-opus-5-5"
-label = "opus-5.5"
+model = "claude-opus-5-6"
+label = "opus-5.6"
 max_tokens = 16000
 effort = "high"
 reasoning = { type = "adaptive", display = "summarized" }
 
 [[models]]
-model = "claude-sonnet-5-5"
-label = "sonnet-5.5"
+model = "claude-sonnet-5-6"
+label = "sonnet-5.6"
 max_tokens = 16000
 effort = "high"
 reasoning = { type = "adaptive", display = "summarized" }
@@ -38,67 +45,106 @@ max_tokens = 16000
 effort = "high"
 reasoning = { type = "adaptive", display = "summarized" }
 
-# --- The eight models of the November n8n run, via OpenRouter ---
-# Same model ids, provider endpoints and temperatures as on 12 November 2026
-# (archive/2026-11-29-n8n/docs/api-experimente.md). Changes: higher output
-# limit (the booklet is ~10k tokens of input and the answer has a reason), and
-# reasoning is returned and stored instead of excluded.
+# --- OpenAI (endpoints reject temperature) ---
 [[models]]
-model = "x-ai/grok-4.5"
-label = "grok-4.5"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["xai/priority"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-[[models]]
-model = "anthropic/claude-sonnet-4.6"
-label = "sonnet-4.6"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["amazon-bedrock/global"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-[[models]]
-model = "google/gemini-3.5-flash-lite"
-label = "gemini-3.5-flash-lite"
-max_tokens = 16000
-effort = "high"
-provider = { only = ["google-vertex/global"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-[[models]]
-model = "openai/gpt-5.6-terra"
-label = "gpt-5.6-terra"
+model = "openai/gpt-6.3-astra"
+label = "gpt-6.3-astra"
 max_completion_tokens = 16000
 effort = "high"
 provider = { only = ["azure"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
 
 [[models]]
-model = "google/gemma-4-26b-a4b-it"
-label = "gemma-4-26b"
+model = "openai/gpt-6.2-sol"
+label = "gpt-6.2-sol"
+max_completion_tokens = 16000
+effort = "high"
+provider = { only = ["azure"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- Google ---
+[[models]]
+model = "google/gemini-4-carbon"
+label = "gemini-4-carbon"
 temperature = 0
 max_tokens = 16000
+effort = "high"
 provider = { only = ["google-vertex/global"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
 
 [[models]]
-model = "mistralai/mistral-medium-3-5"
-label = "mistral-medium-3.5"
+model = "google/gemini-helium"
+label = "gemini-helium"
+temperature = 0
+max_tokens = 16000
+effort = "high"
+provider = { only = ["google-vertex/global"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- xAI ---
+[[models]]
+model = "x-ai/grok-4.7"
+label = "grok-4.7"
+temperature = 0
+max_tokens = 16000
+effort = "high"
+provider = { only = ["xai/zdr"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- Meta ---
+[[models]]
+model = "meta/muse-wonder"
+label = "muse-wonder"
+temperature = 0
+max_tokens = 16000
+effort = "high"
+provider = { only = ["meta"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- Mistral (Europe) ---
+[[models]]
+model = "mistralai/mistral-large-4-0"
+label = "mistral-large-4"
 temperature = 0
 max_tokens = 16000
 effort = "high"
 provider = { only = ["mistral/zdr"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
 
+# --- DeepSeek (via Alibaba Cloud: DeepSeek's own endpoint is unlikely to meet zdr) ---
 [[models]]
-model = "z-ai/glm-5.3-flash"
-label = "glm-5.3-flash"
+model = "deepseek/deepseek-v4-pro-0813"
+label = "deepseek-v4-pro"
+temperature = 0
+max_tokens = 16000
+effort = "high"
+provider = { only = ["alibaba"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- Qwen ---
+[[models]]
+model = "qwen/qwen4-max"
+label = "qwen4-max"
+temperature = 0
+max_tokens = 16000
+effort = "high"
+provider = { only = ["alibaba"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- Moonshot ---
+[[models]]
+model = "moonshotai/kimi-k3.1-pro"
+label = "kimi-k3.1-pro"
+temperature = 0
+max_tokens = 16000
+effort = "high"
+provider = { only = ["moonshotai/mxfp4"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- Z.ai ---
+[[models]]
+model = "z-ai/glm-5.4"
+label = "glm-5.4"
 temperature = 0
 max_tokens = 16000
 effort = "high"
 provider = { only = ["z-ai/fp8"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
 
+# --- MiniMax ---
 [[models]]
-model = "moonshotai/kimi-k3"
-label = "kimi-k3"
+model = "minimax/minimax-m4"
+label = "minimax-m4"
+temperature = 0
 max_tokens = 16000
 effort = "high"
-provider = { only = ["moonshotai"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+provider = { only = ["minimax"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
