@@ -68,11 +68,16 @@ Status 25 December 2026:
 - **Experiments:** [`votes_2027_02_28_federal.toml`](experiments/votes_2027_02_28_federal.toml)
   (German, French, Italian) and [`votes_2027_02_28_cantonal.toml`](experiments/votes_2027_02_28_cantonal.toml)
   (the canton's language), 15 replicates per model and object each.
-- **Models:** five (as of 25 December 2026): Claude Opus 5.6 directly via the
-  Anthropic API; GPT-6.3 Astra, Grok 4.7 and Mistral Large 4 via OpenRouter;
-  plus the Swiss Apertus 1.5 70B via Infomaniak AI Services, hosted in
-  Switzerland. Each OpenRouter model is pinned to one endpoint, with no
-  fallback, zero data retention and no data collection.
+- **Models:** five (as of 25 December 2026): Claude Opus 5.6, GPT-6.3 Astra,
+  Grok 4.7 and Mistral Large 4 via OpenRouter, plus the Swiss Apertus 1.5 70B
+  via Infomaniak AI Services, hosted in Switzerland. Each OpenRouter model is
+  pinned to one endpoint, with no fallback, no data collection and zero data
+  retention. Exception: Opus 5.6 is not offered under zero data retention, so
+  it runs on Anthropic's endpoint with standard retention. Paolo's November
+  Claude runs used Opus 5.5 directly on the Anthropic API.
+- **Pilot:** [`pilot_2026_11_29_feb_models.toml`](experiments/pilot_2026_11_29_feb_models.toml)
+  runs the five models once on the November booklet (60 calls) to check
+  access, parsing and data policies before the real run.
 
 Once the booklet is out: put the PDFs under `source/`, split them per object,
 extract page by page with `pdftotext -raw` (markers `=== page N ===`, as for
@@ -103,12 +108,12 @@ November) and enter the page ranges in the manifest. Then run a small pilot
 
 ```shell
 uv sync
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 export OPENROUTER_API_KEY=...       # for all models with a slash
+ant auth login   # only for Claude ids without a slash; or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 export INFOMANIAK_API_TOKEN=...     # Apertus, plus INFOMANIAK_PRODUCT_ID=...
 uv run swiss-vote tasks
 uv run swiss-vote run experiments/votes_2026_11_29_claude55.toml --dry-run
-uv run swiss-vote run experiments/votes_2027_02_28_federal.toml --limit 20
+uv run swiss-vote run experiments/pilot_2026_11_29_feb_models.toml
 uv run swiss-vote analyze results/votes_2027_02_28_federal.jsonl --out reports/votes_2027_02_28_federal
 uv run pytest
 ```

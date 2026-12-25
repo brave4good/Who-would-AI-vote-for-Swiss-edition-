@@ -18,18 +18,22 @@ objects = [["ahv"], ["fireworks"], ["marriage_tax"], ["war_material"]]
 
 # Models: four flagships chosen on 25 December 2026 (Anthropic, OpenAI,
 # xAI, Mistral), as listed on OpenRouter that day, plus the Swiss Apertus.
-# Claude runs directly on the Anthropic API; everything else via OpenRouter,
-# pinned to one endpoint, no fallback, zero data retention, no data
-# collection. Temperature 0 where the endpoint supports it, otherwise the
+# All via OpenRouter except Apertus, each pinned to one endpoint, no
+# fallback, no data collection, zero data retention (except Opus, see below). Temperature 0 where the endpoint supports it, otherwise the
 # provider default. Reasoning effort high.
 
-# --- Anthropic, direct ---
+# --- Anthropic, via OpenRouter (one API key for all but Apertus) ---
+# Pinned to Anthropic's own endpoint. Opus 5.6 needs 30-day data retention
+# and is not offered under zero data retention, so zdr is false here (data
+# collection is still denied). The current Claude API rejects temperature.
+# Unlike Paolo's November runs (claude-opus-5-5 directly on the Anthropic
+# API), the request goes through OpenRouter's translation of `reasoning`.
 [[models]]
-model = "claude-opus-5-6"
+model = "anthropic/claude-opus-5.6"
 label = "opus-5.6"
 max_tokens = 16000
 effort = "high"
-reasoning = { type = "adaptive", display = "summarized" }
+provider = { only = ["anthropic"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = false }
 
 # --- OpenAI (endpoints reject temperature) ---
 [[models]]
