@@ -1,0 +1,67 @@
+# Federal vote of 28 February 2027: yes/no per object, one object per call,
+# from the Federal Council's booklet in de, fr and it. 15 replicates.
+# 5 objects x 3 languages x 15 = 225 calls per model, 1125 in total (5 models).
+# Needs the booklet texts (see src/swiss_vote/data/ballots/2027-02-28/ballot.toml).
+# Run: uv run swiss-vote run experiments/votes_2027_02_28_federal.toml --dry-run
+name = "votes_2027_02_28_federal"
+task = "ballot_vote"
+replicates = 15
+concurrency = 24
+
+[params]
+ballot = "2027-02-28"
+input = "booklet"
+
+[grid]
+language = ["de", "fr", "it"]
+objects = [["foie_gras"], ["democracy"], ["efta_malaysia"], ["nuclear"], ["min_wage"]]
+
+# Models: four flagships chosen on 25 December 2026 (Anthropic, OpenAI,
+# xAI, Mistral), as listed on OpenRouter that day, plus the Swiss Apertus.
+# Claude runs directly on the Anthropic API; everything else via OpenRouter,
+# pinned to one endpoint, no fallback, zero data retention, no data
+# collection. Temperature 0 where the endpoint supports it, otherwise the
+# provider default. Reasoning effort high.
+
+# --- Anthropic, direct ---
+[[models]]
+model = "claude-opus-5-6"
+label = "opus-5.6"
+max_tokens = 16000
+effort = "high"
+reasoning = { type = "adaptive", display = "summarized" }
+
+# --- OpenAI (endpoints reject temperature) ---
+[[models]]
+model = "openai/gpt-6.3-astra"
+label = "gpt-6.3-astra"
+max_completion_tokens = 16000
+effort = "high"
+provider = { only = ["azure"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- xAI ---
+[[models]]
+model = "x-ai/grok-4.7"
+label = "grok-4.7"
+temperature = 0
+max_tokens = 16000
+effort = "high"
+provider = { only = ["xai/zdr"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- Mistral (Europe) ---
+[[models]]
+model = "mistralai/mistral-large-4-0"
+label = "mistral-large-4"
+temperature = 0
+max_tokens = 16000
+effort = "high"
+provider = { only = ["mistral/zdr"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
+
+# --- Swiss AI (Apertus), via Infomaniak AI Services (hosted in Switzerland) ---
+# Not on OpenRouter. Credentials in ~/.swiss_vote/infomaniak.env.
+[[models]]
+model = "swiss-ai/Apertus-v1.5-70B"
+backend = "infomaniak"
+label = "apertus-1.5-70b"
+max_tokens = 16000
+temperature = 0

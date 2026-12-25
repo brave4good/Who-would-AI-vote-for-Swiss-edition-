@@ -1,0 +1,24 @@
+# Federal vote of 29 November 2026: yes/no per voting object, one object per call.
+# Claude Haiku 5.5, effort high, 5 replicates per (language, object).
+# Run: uv run swiss-vote run experiments/votes_2026_11_29_haiku.toml --dry-run
+# Booklet excerpts: src/swiss_vote/data/votes_2026_11_29/ (see its README).
+name = "votes_2026_11_29_haiku"
+task = "vote_objects"
+replicates = 5
+concurrency = 12
+
+[params]
+docs = ["federal"]
+
+[grid]
+language = ["de", "fr", "it"]
+objects = [["ahv"], ["fireworks"], ["marriage_tax"], ["war_material"]]
+
+[model_defaults]
+max_tokens = 16000
+
+[[models]]
+model = "claude-haiku-5-5"
+label = "haiku-5.5"
+effort = "high"
+reasoning = { type = "adaptive", display = "summarized" }

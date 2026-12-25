@@ -1,0 +1,23 @@
+# Federal vote of 29 November 2026: yes/no per voting object from the federal booklet.
+# Run: uv run swiss-vote run experiments/votes_2026_11_29.toml --dry-run
+# Booklet excerpts live in src/swiss_vote/data/votes_2026_11_29/ (see its README).
+name = "votes_2026_11_29"
+task = "vote_objects"
+replicates = 2
+concurrency = 4
+
+[params]
+docs = ["federal"]
+objects = ["ahv", "fireworks", "marriage_tax", "war_material"]
+
+[grid]
+language = ["de", "fr", "it"]
+
+[model_defaults]
+max_tokens = 16000
+
+[[models]]
+model = "claude-opus-5-5"
+label = "opus-5.5"
+effort = "high"
+reasoning = { type = "adaptive", display = "summarized" }
