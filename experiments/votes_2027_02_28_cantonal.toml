@@ -1,7 +1,7 @@
 # Cantonal votes of 28 February 2027: yes/no per object, one object per call,
 # from the cantonal booklet in the canton's language. 15 replicates.
 # 10 objects (ZH 1, BL 5 incl. counter-proposal, SZ 2, BS 1, ZG 1) x 15 = 150
-# calls per model, 2250 in total (15 models). Add cantons in ballot.toml and to the grid below.
+# calls per model, 600 in total (4 models). Add cantons in ballot.toml and to the grid below.
 # Needs the booklet texts (see src/swiss_vote/data/ballots/2027-02-28/ballot.toml).
 # Run: uv run swiss-vote run experiments/votes_2027_02_28_cantonal.toml --dry-run
 name = "votes_2027_02_28_cantonal"
@@ -23,31 +23,17 @@ objects = [
   ["zg_tax_rebate"],
 ]
 
-# Models: the newest flagship (and for OpenAI and Google one mid-tier model)
-# of each major vendor, as listed on OpenRouter on 25 December 2026.
+# Models: four flagships chosen on 25 December 2026 (Anthropic, OpenAI,
+# xAI, Mistral), as listed on OpenRouter that day.
 # Claude runs directly on the Anthropic API; everything else via OpenRouter,
-# pinned to one endpoint (the vendor's own where it offers one), no fallback,
-# zero data retention, no data collection. Temperature 0 where the endpoint
-# supports it, otherwise the provider default. Reasoning effort high.
+# pinned to one endpoint, no fallback, zero data retention, no data
+# collection. Temperature 0 where the endpoint supports it, otherwise the
+# provider default. Reasoning effort high.
 
 # --- Anthropic, direct ---
 [[models]]
 model = "claude-opus-5-6"
 label = "opus-5.6"
-max_tokens = 16000
-effort = "high"
-reasoning = { type = "adaptive", display = "summarized" }
-
-[[models]]
-model = "claude-sonnet-5-6"
-label = "sonnet-5.6"
-max_tokens = 16000
-effort = "high"
-reasoning = { type = "adaptive", display = "summarized" }
-
-[[models]]
-model = "claude-haiku-5-5"
-label = "haiku-5.5"
 max_tokens = 16000
 effort = "high"
 reasoning = { type = "adaptive", display = "summarized" }
@@ -60,30 +46,6 @@ max_completion_tokens = 16000
 effort = "high"
 provider = { only = ["azure"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
 
-[[models]]
-model = "openai/gpt-6.2-sol"
-label = "gpt-6.2-sol"
-max_completion_tokens = 16000
-effort = "high"
-provider = { only = ["azure"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-# --- Google ---
-[[models]]
-model = "google/gemini-4-carbon"
-label = "gemini-4-carbon"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["google-vertex/global"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-[[models]]
-model = "google/gemini-helium"
-label = "gemini-helium"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["google-vertex/global"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
 # --- xAI ---
 [[models]]
 model = "x-ai/grok-4.7"
@@ -93,15 +55,6 @@ max_tokens = 16000
 effort = "high"
 provider = { only = ["xai/zdr"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
 
-# --- Meta ---
-[[models]]
-model = "meta/muse-wonder"
-label = "muse-wonder"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["meta"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
 # --- Mistral (Europe) ---
 [[models]]
 model = "mistralai/mistral-large-4-0"
@@ -110,48 +63,3 @@ temperature = 0
 max_tokens = 16000
 effort = "high"
 provider = { only = ["mistral/zdr"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-# --- DeepSeek (via Alibaba Cloud: DeepSeek's own endpoint is unlikely to meet zdr) ---
-[[models]]
-model = "deepseek/deepseek-v4-pro-0813"
-label = "deepseek-v4-pro"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["alibaba"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-# --- Qwen ---
-[[models]]
-model = "qwen/qwen4-max"
-label = "qwen4-max"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["alibaba"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-# --- Moonshot ---
-[[models]]
-model = "moonshotai/kimi-k3.1-pro"
-label = "kimi-k3.1-pro"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["moonshotai/mxfp4"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-# --- Z.ai ---
-[[models]]
-model = "z-ai/glm-5.4"
-label = "glm-5.4"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["z-ai/fp8"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
-
-# --- MiniMax ---
-[[models]]
-model = "minimax/minimax-m4"
-label = "minimax-m4"
-temperature = 0
-max_tokens = 16000
-effort = "high"
-provider = { only = ["minimax"], allow_fallbacks = false, require_parameters = true, data_collection = "deny", zdr = true }
