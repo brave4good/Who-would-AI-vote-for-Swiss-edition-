@@ -15,6 +15,9 @@ import anthropic
 from openai import AsyncOpenAI
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+# OpenAI-compatible base; the SDK appends /chat/completions. Override with
+# INFOMANIAK_BASE_URL if Infomaniak changes the path.
+INFOMANIAK_BASE_URL = "https://api.infomaniak.com/1/ai/{product_id}/openai"
 
 
 class Completer(Protocol):
@@ -80,8 +83,33 @@ class OpenRouterClient:
         await self._client.close()
 
 
+class InfomaniakClient(OpenRouterClient):
+    """Infomaniak AI Services via its OpenAI-compatible endpoint.
+
+    Needs INFOMANIAK_API_TOKEN and either INFOMANIAK_BASE_URL or
+    INFOMANIAK_PRODUCT_ID (both account-specific, so kept out of the repo in
+    ~/.swiss_vote/infomaniak.env).
+    """
+
+    def __init__(self, *, timeout: float = 600.0, max_retries: int = 5) -> None:
+        key = os.environ.get("INFOMANIAK_API_TOKEN")
+        if not key:
+            raise RuntimeError("INFOMANIAK_API_TOKEN is not set")
+        base_url = os.environ.get("INFOMANIAK_BASE_URL")
+        if not base_url:
+            product = os.environ.get("INFOMANIAK_PRODUCT_ID")
+            if not product:
+                raise RuntimeError("set INFOMANIAK_BASE_URL or INFOMANIAK_PRODUCT_ID")
+            base_url = INFOMANIAK_BASE_URL.format(product_id=product)
+        super().__init__(key, base_url=base_url, timeout=timeout, max_retries=max_retries)
+
+
 def make_client(backend: str) -> Any:
-    return {"anthropic": AnthropicClient, "openrouter": OpenRouterClient}[backend]()
+    return {
+        "anthropic": AnthropicClient,
+        "openrouter": OpenRouterClient,
+        "infomaniak": InfomaniakClient,
+    }[backend]()
 
 
 def normalize(backend: str, raw: dict[str, Any]) -> dict[str, Any]:
@@ -89,7 +117,10 @@ def normalize(backend: str, raw: dict[str, Any]) -> dict[str, Any]:
     response_model, provider, generation_id, usage, api_version, error."""
     if backend == "anthropic":
         return _normalize_anthropic(raw)
-    return _normalize_openrouter(raw)
+    n = _normalize_openrouter(raw)
+    if backend == "infomaniak":
+        n["provider"] = n.get("provider") or "infomaniak"
+    return n
 
 
 def _normalize_anthropic(raw: dict[str, Any]) -> dict[str, Any]:

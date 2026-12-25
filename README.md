@@ -67,9 +67,10 @@ Stand 25. Dezember 2026:
 - **Experimente:** [`votes_2027_02_28_federal.toml`](experiments/votes_2027_02_28_federal.toml)
   (DE/FR/IT) und [`votes_2027_02_28_cantonal.toml`](experiments/votes_2027_02_28_cantonal.toml)
   (Sprache des Kantons), je 15 Wiederholungen pro Modell und Vorlage.
-- **Modelle:** vier Flaggschiffe (Stand 25.12.2026): Claude Opus 5.6 direkt
-  über die Anthropic-API; GPT-6.3 Astra, Grok 4.7 und Mistral Large 4 über
-  OpenRouter. Jedes OpenRouter-Modell ist auf einen Endpunkt festgelegt,
+- **Modelle:** fünf (Stand 25.12.2026): Claude Opus 5.6 direkt über die
+  Anthropic-API; GPT-6.3 Astra, Grok 4.7 und Mistral Large 4 über OpenRouter;
+  dazu das Schweizer Apertus 1.5 70B über Infomaniak AI Services, gehostet in
+  der Schweiz. Jedes OpenRouter-Modell ist auf einen Endpunkt festgelegt,
   ohne Fallback, mit Zero Data Retention und ohne Datensammlung.
 
 Sobald das Büchlein da ist: PDFs unter `source/` ablegen, pro Vorlage
@@ -85,7 +86,9 @@ vollen Lauf.
   Parameter legen den Prompt vollständig fest. Bei Änderungen an Prompt oder
   Parser wird `version` hochgezählt.
 - **Backends:** Modell-IDs ohne Schrägstrich (`claude-opus-5-6`) gehen an die
-  Anthropic-API, mit Schrägstrich (`x-ai/grok-4.7`) an OpenRouter. Die
+  Anthropic-API, mit Schrägstrich (`x-ai/grok-4.7`) an OpenRouter. Mit
+  `backend = "infomaniak"` geht ein Modell an Infomaniak AI Services
+  (OpenAI-kompatibel, z. B. Apertus). Die
   aktuelle Claude-API lehnt `temperature` ab; Claude wird über `effort`
   gesteuert. Nicht unterstützte Einstellungen werden abgelehnt statt still
   ignoriert.
@@ -103,6 +106,7 @@ vollen Lauf.
 uv sync
 ant auth login   # oder ANTHROPIC_API_KEY setzen, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 export OPENROUTER_API_KEY=...       # für alle Modelle mit Schrägstrich
+export INFOMANIAK_API_TOKEN=...     # Apertus, dazu INFOMANIAK_PRODUCT_ID=...
 uv run swiss-vote tasks
 uv run swiss-vote run experiments/votes_2026_11_29_claude55.toml --dry-run
 uv run swiss-vote run experiments/votes_2027_02_28_federal.toml --limit 20

@@ -5,6 +5,9 @@ Backends:
   (Messages API). Model ids without a slash, e.g. "claude-opus-5-5".
 - "openrouter": any other model via OpenRouter's chat completions endpoint.
   Model ids with a slash, e.g. "google/gemini-3.5-flash-lite".
+- "infomaniak": Infomaniak AI Services (Swiss-hosted, OpenAI-compatible chat
+  completions), e.g. "swiss-ai/Apertus-v1.5-70B". Never inferred: set
+  `backend = "infomaniak"` explicitly.
 
 The request body we send is recorded verbatim in every row, and every setting
 is also flattened into explicit columns by ``request_settings``. Unset (None)
@@ -19,7 +22,7 @@ from pydantic import BaseModel, ConfigDict
 
 from .task import Task, TaskParams
 
-Backend = Literal["anthropic", "openrouter"]
+Backend = Literal["anthropic", "openrouter", "infomaniak"]
 JsonMode = Literal["none", "object", "schema"]
 
 
@@ -55,6 +58,8 @@ def build_request(task: Task, params: TaskParams, cfg: ModelConfig) -> dict[str,
     """The exact request body for the model's backend."""
     if cfg.resolved_backend == "anthropic":
         body = _anthropic_request(task, params, cfg)
+    elif cfg.resolved_backend == "infomaniak":
+        body = _infomaniak_request(task, params, cfg)
     else:
         body = _openrouter_request(task, params, cfg)
     body.update(cfg.extra)
@@ -82,6 +87,24 @@ def _openrouter_request(task: Task, params: TaskParams, cfg: ModelConfig) -> dic
             "json_schema": {"name": task.name, "strict": True, "schema": _schema(task, params)},
         }
     body["usage"] = {"include": True}  # OpenRouter: return token counts and cost
+    return body
+
+
+_INFOMANIAK_UNSUPPORTED = ("provider", "reasoning", "effort", "max_completion_tokens")
+
+
+def _infomaniak_request(task: Task, params: TaskParams, cfg: ModelConfig) -> dict[str, Any]:
+    """Plain OpenAI chat completions: no OpenRouter routing, reasoning or usage fields."""
+    bad = [f for f in _INFOMANIAK_UNSUPPORTED if getattr(cfg, f) is not None]
+    if bad:
+        raise ValueError(f"{cfg.model}: {bad} not supported on the infomaniak backend")
+    if cfg.json_mode != "none":
+        raise ValueError(f"{cfg.model}: json_mode is not supported on the infomaniak backend")
+    body: dict[str, Any] = {"model": cfg.model, "messages": task.messages(params)}
+    for f in ("temperature", "top_p", "max_tokens", "seed"):
+        v = getattr(cfg, f)
+        if v is not None:
+            body[f] = v
     return body
 
 
