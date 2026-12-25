@@ -134,3 +134,23 @@ canton = "SZ"
 kind = "spending_approval"
 languages = ["de"]
 sources = [{ label = "Medienmitteilung Kanton Schwyz", url = "https://www.sz.ch/kanton/medien-und-datenschutz/medienmitteilungen/detailseite.html/8756-8757-8803-10391-10392/news/26491" }]
+
+[[objects]]
+id = "bs_voting_age_16"
+title = "Partial revision of the cantonal constitution: right to vote and stand for election from age 16"
+title_official = "Teilrevision der Verfassung des Kantons Basel-Stadt betreffend aktives Stimm- und Wahlrecht für 16-Jährige"
+level = "cantonal"
+canton = "BS"
+kind = "mandatory_referendum"
+languages = ["de"]
+sources = [{ label = "Kanton Basel-Stadt, Wahlen und Abstimmungen", url = "https://www.bs.ch/regierungsrat/staatskanzlei/politische-rechte/wahlen-und-abstimmungen" }]
+
+[[objects]]
+id = "zg_tax_rebate"
+title = "Cantonal parliament decision on the conditions for a tax rebate (referendum called by the parliament)"
+title_official = "Kantonsratsbeschluss über die Voraussetzungen eines Steuerrabatts"
+level = "cantonal"
+canton = "ZG"
+kind = "parliamentary_referendum"
+languages = ["de"]
+sources = [{ label = "Kanton Zug, Nächste Abstimmungen", url = "https://zg.ch/de/staat-politik/wahlen-und-abstimmungen/abstimmungen" }]

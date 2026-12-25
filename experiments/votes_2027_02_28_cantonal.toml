@@ -1,7 +1,7 @@
 # Cantonal votes of 28 February 2027: yes/no per object, one object per call,
 # from the cantonal booklet in the canton's language. 15 replicates.
-# 8 objects (ZH 1, BL 5 incl. counter-proposal, SZ 2) x 15 = 120 calls per
-# model, 1800 in total (15 models). Add cantons in ballot.toml and to the grid below.
+# 10 objects (ZH 1, BL 5 incl. counter-proposal, SZ 2, BS 1, ZG 1) x 15 = 150
+# calls per model, 2250 in total (15 models). Add cantons in ballot.toml and to the grid below.
 # Needs the booklet texts (see src/swiss_vote/data/ballots/2027-02-28/ballot.toml).
 # Run: uv run swiss-vote run experiments/votes_2027_02_28_cantonal.toml --dry-run
 name = "votes_2027_02_28_cantonal"
@@ -19,6 +19,8 @@ objects = [
   ["zh_glattalbahn"],
   ["bl_university"], ["bl_blkb"], ["bl_blkb_counter"], ["bl_no_councillors"], ["bl_minimal_principle"],
   ["sz_lakes"], ["sz_biberbrugg"],
+  ["bs_voting_age_16"],
+  ["zg_tax_rebate"],
 ]
 
 # Models: the newest flagship (and for OpenAI and Google one mid-tier model)
