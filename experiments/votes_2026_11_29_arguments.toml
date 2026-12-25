@@ -1,0 +1,34 @@
+# Federal vote of 29 November 2026: yes/no per voting object, one object per call.
+# Input: only the argument pages and the law text of each object (task vote_arguments).
+# All Claude 5.5 models (Opus, Sonnet, Haiku), effort high, 10 replicates per
+# (model, language, object). Federal booklet only.
+# Run: uv run swiss-vote run experiments/votes_2026_11_29_arguments.toml --dry-run
+# Booklet excerpts: src/swiss_vote/data/votes_2026_11_29/ (see its README).
+name = "votes_2026_11_29_arguments"
+task = "vote_arguments"
+replicates = 10
+concurrency = 36
+
+[params]
+docs = ["federal"]
+
+[grid]
+language = ["de", "fr", "it"]
+objects = [["ahv"], ["fireworks"], ["marriage_tax"], ["war_material"]]
+
+[model_defaults]
+max_tokens = 16000
+effort = "high"
+reasoning = { type = "adaptive", display = "summarized" }
+
+[[models]]
+model = "claude-opus-5-5"
+label = "opus-5.5"
+
+[[models]]
+model = "claude-sonnet-5-5"
+label = "sonnet-5.5"
+
+[[models]]
+model = "claude-haiku-5-5"
+label = "haiku-5.5"
