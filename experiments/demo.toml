@@ -1,0 +1,27 @@
+# Demo experiment: exercises the framework with a placeholder task.
+# Run: uv run swiss-vote run experiments/demo.toml --dry-run
+#
+# Model ids without a slash (claude-*) go straight to the Anthropic API with
+# your key; ids with a slash (vendor/model) go through OpenRouter.
+# Unset parameters are left at the provider default and recorded as null.
+# The current Claude API rejects temperature/top_p/top_k, so set `effort`.
+name = "demo"
+task = "demo_choice"
+replicates = 2
+concurrency = 4
+
+[params]
+question = "Which season do you prefer?"
+options = ["spring", "summer", "autumn", "winter"]
+
+[grid]
+shuffle_seed = [0, 1]
+
+[model_defaults]
+max_tokens = 16000
+
+[[models]]
+model = "claude-opus-5-5"
+label = "opus-5.5"
+effort = "high"
+reasoning = { type = "adaptive", display = "summarized" }  # Anthropic `thinking`: return a summary of the reasoning
