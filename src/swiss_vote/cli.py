@@ -33,7 +33,10 @@ def cmd_run(a: argparse.Namespace) -> None:
     out = Path(a.out or f"results/{exp.name}.jsonl")
     jobs = exp.jobs()
     done = done_keys(out) if not a.no_resume else set()
-    pending = [j for j in jobs if j.key() not in done]
+    try:
+        pending = [j for j in jobs if j.key() not in done]
+    except FileNotFoundError as e:  # e.g. booklet text not extracted yet
+        sys.exit(f"{exp.name}: {e}")
     todo = pending[: a.limit] if a.limit is not None else pending
     print(f"{exp.name}: {len(jobs)} calls planned, {len(jobs) - len(pending)} already done, "
           f"{len(todo)} to run now -> {out}", file=sys.stderr)
@@ -65,6 +68,13 @@ def cmd_run(a: argparse.Namespace) -> None:
     print(f"done: {dict(counts)}", file=sys.stderr)
 
 
+def cmd_analyze(a: argparse.Namespace) -> None:
+    from .analysis.report import write_report
+
+    meta = write_report(a.results, a.out)
+    print(f"{meta['calls']} calls, {meta['votes']} votes -> {a.out}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="swiss-vote")
     sub = ap.add_subparsers(required=True)
@@ -85,6 +95,11 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--concurrency", type=int)
     s.add_argument("--no-resume", action="store_true", help="re-run calls already in --out")
     s.set_defaults(fn=cmd_run)
+
+    s = sub.add_parser("analyze", help="tables and yes shares from result files (reads only)")
+    s.add_argument("results", nargs="+", help="result JSONL files")
+    s.add_argument("--out", required=True, help="folder for the report, e.g. reports/<name>")
+    s.set_defaults(fn=cmd_analyze)
 
     a = ap.parse_args(argv)
     load_env_files()
