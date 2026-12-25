@@ -36,7 +36,7 @@ def test_client_base_url(monkeypatch):
     monkeypatch.setenv("INFOMANIAK_API_TOKEN", "t")
     monkeypatch.delenv("INFOMANIAK_BASE_URL", raising=False)
     monkeypatch.setenv("INFOMANIAK_PRODUCT_ID", "123")
-    assert str(InfomaniakClient()._client.base_url).rstrip("/") == "https://api.infomaniak.com/1/ai/123/openai"
+    assert str(InfomaniakClient()._client.base_url).rstrip("/") == "https://api.infomaniak.com/2/ai/123/openai/v1"
     monkeypatch.setenv("INFOMANIAK_BASE_URL", "https://example.test/v1")
     assert str(InfomaniakClient()._client.base_url).rstrip("/") == "https://example.test/v1"
     monkeypatch.delenv("INFOMANIAK_API_TOKEN")

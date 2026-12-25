@@ -17,7 +17,7 @@ from openai import AsyncOpenAI
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 # OpenAI-compatible base; the SDK appends /chat/completions. Override with
 # INFOMANIAK_BASE_URL if Infomaniak changes the path.
-INFOMANIAK_BASE_URL = "https://api.infomaniak.com/1/ai/{product_id}/openai"
+INFOMANIAK_BASE_URL = "https://api.infomaniak.com/2/ai/{product_id}/openai/v1"
 
 
 class Completer(Protocol):
