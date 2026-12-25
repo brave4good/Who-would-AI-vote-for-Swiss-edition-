@@ -1,0 +1,136 @@
+# Federal vote of 28 February 2027 (Federal Council decision of 28 October 2026).
+# Source: https://www.admin.ch/de/newnsb/jySr77K8EibE
+#
+# The Federal Council's booklet (Erläuterungen) is not published yet. Once it
+# is: put source/{de,fr,it}.pdf here, split per object, extract
+# {de,fr,it}/<id>.txt with `pdftotext -raw` per page ("=== page N ===" markers,
+# as for 29 November 2026), and fill in argument_pages / law_text_pages.
+#
+# Cantonal objects follow the federal ones. Which cantons have been checked is
+# in cantons.md. Cantonal booklets usually exist only in the canton's language.
+date = 2027-02-28
+status = "booklet pending (expected January 2027)"
+
+[[objects]]
+id = "foie_gras"
+title = "Popular initiative 'Yes to an import ban on foie gras (Foie Gras Initiative)'"
+title_official = "Volksinitiative «Ja zum Importverbot für Stopfleber (Stopfleber-Initiative)»"
+kind = "popular_initiative"
+languages = ["de", "fr", "it"]
+sources = [{ label = "Bundesblatt", reference = "BBl 2026 2712" }]
+
+[[objects]]
+id = "democracy"
+title = "Popular initiative 'For a modern citizenship law (Democracy Initiative)'"
+title_official = "Volksinitiative «Für ein modernes Bürgerrecht (Demokratie-Initiative)»"
+kind = "popular_initiative"
+languages = ["de", "fr", "it"]
+sources = [{ label = "Bundesblatt", reference = "BBl 2026 2714" }]
+
+[[objects]]
+id = "efta_malaysia"
+title = "Federal decree approving the Economic Partnership Agreement between the EFTA States and Malaysia"
+title_official = "Bundesbeschluss über die Genehmigung des Wirtschaftspartnerschaftsabkommens zwischen den EFTA-Staaten und Malaysia"
+kind = "optional_referendum"
+languages = ["de", "fr", "it"]
+sources = [{ label = "Bundesblatt", reference = "BBl 2026 1777" }]
+
+[[objects]]
+id = "nuclear"
+title = "Amendment of the Nuclear Energy Act (Kernenergiegesetz)"
+title_official = "Änderung des Kernenergiegesetzes (KEG)"
+kind = "optional_referendum"
+languages = ["de", "fr", "it"]
+sources = [
+  { label = "Abstimmungstext", reference = "BBl 2026 1772", url = "https://www.fedlex.admin.ch/eli/fga/2026/1772/de" },
+  { label = "Botschaft des Bundesrates", reference = "BBl 2025 2563", url = "https://www.fedlex.admin.ch/eli/fga/2025/2563/de" },
+]
+
+[[objects]]
+id = "min_wage"
+title = "Amendment of the Federal Act on the Declaration of General Applicability of Collective Labour Agreements (minimum wages below cantonal minimum wages)"
+title_official = "Änderung des Bundesgesetzes über die Allgemeinverbindlicherklärung von Gesamtarbeitsverträgen (Allgemeinverbindlicherklärung von Mindestlöhnen, die unter kantonalen Mindestlöhnen liegen)"
+kind = "optional_referendum"
+languages = ["de", "fr", "it"]
+sources = [{ label = "Bundesblatt", reference = "BBl 2026 1770" }]
+
+# ---------------------------------------------------------------- cantonal
+
+[[objects]]
+id = "zh_glattalbahn"
+title = "Cantonal contribution to the Glattalbahn extension Airport–Kloten Industrie, with credits for a main cycle route and flood protection in Kloten"
+level = "cantonal"
+canton = "ZH"
+kind = "optional_referendum"
+languages = ["de"]
+sources = [{ label = "Medienmitteilung Kanton Zürich", url = "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/10/eine-kantonale-vorlage-fuer-die-abstimmung-vom-28--februar-2027.html" }]
+
+[[objects]]
+id = "bl_university"
+title = "Cantonal legislative initiative 'Align the University of Basel better with labour market demand'"
+title_official = "Formulierte Gesetzesinitiative «Universität Basel besser an die Nachfrage am Arbeitsmarkt ausrichten»"
+level = "cantonal"
+canton = "BL"
+kind = "popular_initiative"
+languages = ["de"]
+sources = [{ label = "Medienmitteilung Kanton Basel-Landschaft", reference = "Landratsgeschäft 2025/570", url = "https://www.baselland.ch/politik-und-behorden/regierungsrat/medienmitteilungen/eidgenoessische-und-kantonale-volksabstimmungen-vom-28-februar-2027-friedensrichterersatzwahl-im-kreis-13-sissach" }]
+
+[[objects]]
+id = "bl_blkb"
+title = "Cantonal legislative initiative 'BLKB – the bank for Baselbiet'"
+title_official = "Formulierte Gesetzesinitiative «BLKB – die Bank fürs Baselbiet»"
+level = "cantonal"
+canton = "BL"
+kind = "popular_initiative"
+languages = ["de"]
+sources = [{ label = "Medienmitteilung Kanton Basel-Landschaft", reference = "Landratsgeschäft 2026/3107" }]
+
+[[objects]]
+id = "bl_blkb_counter"
+title = "Counter-proposal of the cantonal parliament to the initiative 'BLKB – the bank for Baselbiet'"
+title_official = "Gegenvorschlag des Landrats zur Gesetzesinitiative «BLKB – die Bank fürs Baselbiet»"
+level = "cantonal"
+canton = "BL"
+kind = "counter_proposal"
+languages = ["de"]
+sources = [{ label = "Medienmitteilung Kanton Basel-Landschaft", reference = "Landratsgeschäft 2026/3107" }]
+
+[[objects]]
+id = "bl_no_councillors"
+title = "Cantonal constitutional initiative 'No municipal councillors in the cantonal parliament'"
+title_official = "Formulierte Verfassungsinitiative «Keine Gemeinderäte im Landrat»"
+level = "cantonal"
+canton = "BL"
+kind = "popular_initiative"
+languages = ["de"]
+sources = [{ label = "Medienmitteilung Kanton Basel-Landschaft", reference = "Landratsgeschäft 2026/3470" }]
+
+[[objects]]
+id = "bl_minimal_principle"
+title = "Cantonal constitutional initiative 'Minimal principle for replacement rules after a court annuls a legal norm'"
+title_official = "Formulierte Verfassungsinitiative «Minimalprinzip für Ersatzregelungen nach gerichtlicher Aufhebung von Rechtsnormen»"
+level = "cantonal"
+canton = "BL"
+kind = "popular_initiative"
+languages = ["de"]
+sources = [{ label = "Medienmitteilung Kanton Basel-Landschaft", reference = "Landratsgeschäft 2026/5605" }]
+
+[[objects]]
+id = "sz_lakes"
+title = "Cantonal initiative 'Yes to healthy lakes (Lake Zug Initiative)'"
+title_official = "Initiative «Ja zu gesunden Seen (Zugersee-Initiative)»"
+level = "cantonal"
+canton = "SZ"
+kind = "popular_initiative"
+languages = ["de"]
+sources = [{ label = "Medienmitteilung Kanton Schwyz", url = "https://www.sz.ch/kanton/medien-und-datenschutz/medienmitteilungen/detailseite.html/8756-8757-8803-10391-10392/news/26491" }]
+
+[[objects]]
+id = "sz_biberbrugg"
+title = "Spending approval for planning and building the pedestrian and cycle route Biberbrugg–Chaltenboden, Feusisberg"
+title_official = "Ausgabenbewilligung für die Projektierung und Realisierung der Langsamverkehrsführung Biberbrugg – Chaltenboden, Feusisberg"
+level = "cantonal"
+canton = "SZ"
+kind = "spending_approval"
+languages = ["de"]
+sources = [{ label = "Medienmitteilung Kanton Schwyz", url = "https://www.sz.ch/kanton/medien-und-datenschutz/medienmitteilungen/detailseite.html/8756-8757-8803-10391-10392/news/26491" }]

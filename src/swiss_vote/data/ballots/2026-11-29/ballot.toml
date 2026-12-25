@@ -1,0 +1,41 @@
+# Federal vote of 29 November 2026. Texts are the per-object booklet excerpts
+# used by the vote_objects / vote_arguments tasks (see their README).
+date = 2026-11-29
+text_dir = "../../votes_2026_11_29"
+status = "booklet in repo"
+
+[[objects]]
+id = "ahv"
+title = "Federal decree on additional AHV financing through a VAT increase"
+title_official = "Bundesbeschluss über die Zusatzfinanzierung der AHV durch eine Erhöhung der Mehrwertsteuer"
+kind = "mandatory_referendum"
+languages = ["de", "fr", "it"]
+argument_pages = [22, 23]
+law_text_pages = [24]
+
+[[objects]]
+id = "fireworks"
+title = "Popular initiative 'For a restriction of fireworks'"
+title_official = "Volksinitiative «Für eine Einschränkung von Feuerwerk»"
+kind = "popular_initiative"
+languages = ["de", "fr", "it"]
+argument_pages = [30, 31, 32, 33]
+law_text_pages = [34, 35]
+
+[[objects]]
+id = "marriage_tax"
+title = "Popular initiative 'Fair federal taxes for married couples too'"
+kind = "popular_initiative"
+languages = ["de", "fr", "it"]
+argument_pages = [44, 45, 46, 47]
+law_text_pages = [48, 49]
+
+[[objects]]
+id = "war_material"
+title = "Amendment of the War Material Act (Kriegsmaterialgesetz)"
+title_official = "Änderung des Kriegsmaterialgesetzes"
+kind = "optional_referendum"
+languages = ["de", "fr", "it"]
+argument_pages = [56, 57, 58, 59]
+law_text_pages = [60, 61]
+
