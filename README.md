@@ -1,112 +1,111 @@
 # Who would AI vote for? Swiss edition
 
-Wie würden Sprachmodelle über Schweizer Vorlagen abstimmen, und wie stabil
-sind ihre Antworten? Dieses Repository sammelt die Antworten vieler Modelle auf
-die offiziellen Abstimmungsunterlagen und wertet sie aus.
+How would language models vote on Swiss ballot proposals, and how stable are
+their answers? This repository collects the answers of several models to the
+official voting material and analyses them.
 
-> **Keine Abstimmungsempfehlung:** Die Resultate zeigen, wie Modelle unter
-> einer bestimmten Anweisung antworten. Sie sind weder politische Haltungen
-> noch eine Empfehlung für Stimmberechtigte.
+> **Not a voting recommendation:** The results show how models answer under a
+> given instruction. They are neither political positions nor advice for
+> voters.
 
-Ergebnisse der Abstimmung vom 29. November 2026 als Website:
+Results of the vote of 29 November 2026 as a website:
 [Deutsch](https://brave4good.com/llms-ueberraschende-wahl/) ·
 [English](https://brave4good.com/llms-surprising-choice/)
 
-## Aufbau: Erhebung und Analyse getrennt
+## Structure: data collection and analysis kept apart
 
 ```text
-Abstimmungsunterlagen ─► Erhebung (swiss-vote run) ─► results/*.jsonl ─► Analyse (swiss-vote analyze) ─► reports/
-   data/ballots/              ruft Modelle auf           eine Zeile         liest nur, ruft kein
-   <Datum>/ballot.toml                                    pro Aufruf         Modell auf
+voting material ─► collection (swiss-vote run) ─► results/*.jsonl ─► analysis (swiss-vote analyze) ─► reports/
+ data/ballots/         calls the models            one row            reads only, calls
+ <date>/ballot.toml                                per call           no model
 ```
 
-**Erhebung.** Das Framework von Paolo Sylos Labini (Tasks, TOML-Experimente,
-JSONL-Zeilen; Details unten in *Konzepte*). Jeder Modellaufruf wird eine Zeile
-mit allem, was zum Nachvollziehen nötig ist: vollständiger Prompt, exakter
-Request, jede Einstellung als eigene Spalte, Rohantwort, Reasoning, Provider,
-Kosten, Zeit und Git-Commit. Läufe lassen sich fortsetzen: Erledigtes wird über
-einen Hash erkannt und übersprungen, technische Fehler werden beim nächsten
-Lauf wiederholt. Fehlversuche bleiben als Zeile stehen.
+**Collection.** The framework by Paolo Sylos Labini (tasks, TOML experiments,
+JSONL rows; see *Concepts* below). Every model call becomes one row with
+everything needed to reproduce it: full prompt, exact request, every setting
+as its own column, raw response, reasoning, provider, cost, timing and git
+commit. Runs can be resumed: finished calls are recognised by a hash and
+skipped, technical errors are retried on the next run. Failed attempts stay
+as rows.
 
-**Abstimmungstermine als Daten.** Pro Termin gibt es
-`src/swiss_vote/data/ballots/<Datum>/ballot.toml` mit allen Vorlagen (Bund,
-Kantone, Gemeinden), Titeln, Sprachen, Quellen und Seitenbereichen. Die Texte
-liegen daneben unter `<sprache>/<vorlage>.txt`. Ein neuer Termin oder Kanton
-ist Datenarbeit, kein Code. Die Task `ballot_vote` liest jeden Termin; für den
-29. November 2026 erzeugt sie zeichengenau dieselben Prompts wie Paolos
-`vote_objects` und `vote_arguments` (ein Test prüft das).
+**Ballot dates as data.** Each date has
+`src/swiss_vote/data/ballots/<date>/ballot.toml` listing all objects
+(federal, cantonal, communal) with titles, languages, sources and page
+ranges. The texts sit next to it as `<language>/<object>.txt`. Adding a date
+or a canton is data work, not code. The task `ballot_vote` reads any date;
+for 29 November 2026 it produces exactly the same prompts as Paolo's
+`vote_objects` and `vote_arguments` (a test checks this character by
+character).
 
-**Analyse.** `swiss_vote.analysis` liest Resultatdateien und schreibt Tabellen,
-ohne ein Modell aufzurufen und ohne die Rohdaten anzufassen. Ein Test stellt
-sicher, dass das Paket keinen Erhebungscode importiert.
+**Analysis.** `swiss_vote.analysis` reads result files and writes tables
+without calling a model and without touching the raw data. A test makes sure
+the package imports no collection code.
 
 ```shell
 uv run swiss-vote analyze results/votes_2026_11_29_claude55.jsonl --out reports/votes_2026_11_29_claude55
 ```
 
-Ergebnis im Ordner `--out`:
+Output in the `--out` folder:
 
-| Datei | Inhalt |
+| File | Content |
 | --- | --- |
-| `calls.csv` | ein Aufruf pro Zeile: Modell, Provider, Sprache, Status, Tokens, Kosten |
-| `votes.csv` | eine Stimme pro Aufruf und Vorlage, mit Begründung und Konfidenz |
-| `summary.csv` | Ja-Anteil pro Modell und Vorlage mit 95-%-Intervall (Wilson), Sprachen zusammen |
-| `summary_by_language.csv` | dasselbe pro Sprache |
-| `inputs.json` | gelesene Dateien mit SHA-256 und Zeilenzahl |
+| `calls.csv` | one call per row: model, provider, language, status, tokens, cost |
+| `votes.csv` | one vote per call and object, with reasoning and confidence |
+| `summary.csv` | yes share per model and object with 95 % interval (Wilson), languages pooled |
+| `summary_by_language.csv` | the same per language |
+| `inputs.json` | files read, with SHA-256 and row count |
 
-## Abstimmung vom 28. Februar 2027
+## Vote of 28 February 2027
 
-Stand 25. Dezember 2026:
+Status 25 December 2026:
 
-- **Bund:** Stopfleber-Initiative, Demokratie-Initiative, EFTA–Malaysia,
-  Kernenergiegesetz, Mindestlöhne. Das Abstimmungsbüchlein des Bundesrates ist
-  noch nicht publiziert (erwartet im Januar 2027).
-- **Kantone:** ZH (1 Vorlage), BL (4, davon eine mit Gegenvorschlag), SZ (2).
-  Welche Kantone geprüft sind, steht in
+- **Federal:** foie gras initiative, democracy initiative, EFTA–Malaysia,
+  Nuclear Energy Act, minimum wages. The Federal Council's explanatory
+  booklet is not published yet (expected January 2027).
+- **Cantonal:** 10 objects in ZH (1), BL (5, including a counter-proposal),
+  SZ (2), BS (1) and ZG (1). Which cantons have been checked is listed in
   [`cantons.md`](src/swiss_vote/data/ballots/2027-02-28/cantons.md).
-- **Experimente:** [`votes_2027_02_28_federal.toml`](experiments/votes_2027_02_28_federal.toml)
-  (DE/FR/IT) und [`votes_2027_02_28_cantonal.toml`](experiments/votes_2027_02_28_cantonal.toml)
-  (Sprache des Kantons), je 15 Wiederholungen pro Modell und Vorlage.
-- **Modelle:** fünf (Stand 25.12.2026): Claude Opus 5.6 direkt über die
-  Anthropic-API; GPT-6.3 Astra, Grok 4.7 und Mistral Large 4 über OpenRouter;
-  dazu das Schweizer Apertus 1.5 70B über Infomaniak AI Services, gehostet in
-  der Schweiz. Jedes OpenRouter-Modell ist auf einen Endpunkt festgelegt,
-  ohne Fallback, mit Zero Data Retention und ohne Datensammlung.
+- **Experiments:** [`votes_2027_02_28_federal.toml`](experiments/votes_2027_02_28_federal.toml)
+  (German, French, Italian) and [`votes_2027_02_28_cantonal.toml`](experiments/votes_2027_02_28_cantonal.toml)
+  (the canton's language), 15 replicates per model and object each.
+- **Models:** five (as of 25 December 2026): Claude Opus 5.6 directly via the
+  Anthropic API; GPT-6.3 Astra, Grok 4.7 and Mistral Large 4 via OpenRouter;
+  plus the Swiss Apertus 1.5 70B via Infomaniak AI Services, hosted in
+  Switzerland. Each OpenRouter model is pinned to one endpoint, with no
+  fallback, zero data retention and no data collection.
 
-Sobald das Büchlein da ist: PDFs unter `source/` ablegen, pro Vorlage
-splitten, mit `pdftotext -raw` seitenweise extrahieren (Marker
-`=== page N ===`, wie beim November) und die Seitenbereiche im Manifest
-eintragen. Dann zuerst einen kleinen Pilotlauf (`--limit`), danach den
-vollen Lauf.
+Once the booklet is out: put the PDFs under `source/`, split them per object,
+extract page by page with `pdftotext -raw` (markers `=== page N ===`, as for
+November) and enter the page ranges in the manifest. Then run a small pilot
+(`--limit`) first, then the full run.
 
-## Konzepte
+## Concepts
 
-- **Task** (`src/swiss_vote/tasks/`): eine versionierte, reine Funktion von
-  Parametern zu Chat-Nachrichten, plus ein Parser der Antwort. Task und
-  Parameter legen den Prompt vollständig fest. Bei Änderungen an Prompt oder
-  Parser wird `version` hochgezählt.
-- **Backends:** Modell-IDs ohne Schrägstrich (`claude-opus-5-6`) gehen an die
-  Anthropic-API, mit Schrägstrich (`x-ai/grok-4.7`) an OpenRouter. Mit
-  `backend = "infomaniak"` geht ein Modell an Infomaniak AI Services
-  (OpenAI-kompatibel, z. B. Apertus). Die
-  aktuelle Claude-API lehnt `temperature` ab; Claude wird über `effort`
-  gesteuert. Nicht unterstützte Einstellungen werden abgelehnt statt still
-  ignoriert.
-- **ModelConfig:** Modell plus Request-Parameter (`temperature`,
-  `max_tokens`, `effort`, `reasoning`, `provider`-Routing, `json_mode`,
-  `extra`). Nicht gesetzte Werte bleiben beim Provider-Default und stehen als
-  `null` in der Zeile.
-- **Experiment** (`experiments/*.toml`): Task, feste `params`, ein `grid`
-  (kartesisches Produkt), `[[models]]` und `replicates`.
-- **Zeile** (`src/swiss_vote/records.py`): siehe *Erhebung* oben.
+- **Task** (`src/swiss_vote/tasks/`): a versioned, pure function from
+  parameters to chat messages, plus a parser for the answer. Task and
+  parameters fully determine the prompt. Any change to prompt or parser bumps
+  `version`.
+- **Backends:** model ids without a slash (`claude-opus-5-6`) go to the
+  Anthropic API, ids with a slash (`x-ai/grok-4.7`) to OpenRouter. With
+  `backend = "infomaniak"` a model goes to Infomaniak AI Services
+  (OpenAI-compatible, e.g. Apertus). The current Claude API rejects
+  `temperature`; Claude is steered with `effort`. Unsupported settings are
+  rejected rather than silently ignored.
+- **ModelConfig:** model plus request parameters (`temperature`,
+  `max_tokens`, `effort`, `reasoning`, `provider` routing, `json_mode`,
+  `extra`). Unset values stay at the provider default and are stored as
+  `null` in the row.
+- **Experiment** (`experiments/*.toml`): task, fixed `params`, a `grid`
+  (cartesian product), `[[models]]` and `replicates`.
+- **Row** (`src/swiss_vote/records.py`): see *Collection* above.
 
-## Selbst ausführen
+## Run it yourself
 
 ```shell
 uv sync
-ant auth login   # oder ANTHROPIC_API_KEY setzen, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-export OPENROUTER_API_KEY=...       # für alle Modelle mit Schrägstrich
-export INFOMANIAK_API_TOKEN=...     # Apertus, dazu INFOMANIAK_PRODUCT_ID=...
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+export OPENROUTER_API_KEY=...       # for all models with a slash
+export INFOMANIAK_API_TOKEN=...     # Apertus, plus INFOMANIAK_PRODUCT_ID=...
 uv run swiss-vote tasks
 uv run swiss-vote run experiments/votes_2026_11_29_claude55.toml --dry-run
 uv run swiss-vote run experiments/votes_2027_02_28_federal.toml --limit 20
@@ -114,18 +113,18 @@ uv run swiss-vote analyze results/votes_2027_02_28_federal.jsonl --out reports/v
 uv run pytest
 ```
 
-Schlüssel können auch in `~/.swiss_vote/*.env` liegen (`KEY=VALUE`).
+Keys can also live in `~/.swiss_vote/*.env` (`KEY=VALUE`).
 
-## Was liegt wo?
+## What is where?
 
-- `src/swiss_vote/`: Framework (Erhebung), `tasks/`, `analysis/`, `data/`
-- `experiments/`: Experimente als TOML
-- `results/`: Rohdaten, eine JSONL-Datei pro Experiment
-- `archive/2026-11-29-n8n/`: das erste Experiment vom November 2026 mit n8n
-  (acht Modelle bewerten die Argumente des Büchleins), unverändert
+- `src/swiss_vote/`: framework (collection), `tasks/`, `analysis/`, `data/`
+- `experiments/`: experiments as TOML
+- `results/`: raw data, one JSONL file per experiment
+- `archive/2026-11-29-n8n/`: the first experiment of November 2026 with n8n
+  (eight models rate the booklet's arguments), unchanged
 
-## Dank und Lizenz
+## Credits and licence
 
-Das Framework stammt von Paolo Sylos Labini. Methode und Modellauswahl des November-Experiments folgen
-[Berlin WahLLM](https://wahl.ksmn.dev/en/) von Jan Koßmann. Der Code steht
-unter der [MIT-Lizenz](LICENSE).
+The framework is by Paolo Sylos Labini. Method and model choice of the
+November experiment follow [Berlin WahLLM](https://wahl.ksmn.dev/en/) by Jan
+Koßmann. The code is under the [MIT licence](LICENSE).

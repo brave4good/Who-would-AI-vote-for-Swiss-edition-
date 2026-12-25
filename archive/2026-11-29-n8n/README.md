@@ -1,9 +1,9 @@
-# Who would AI vote for? Swiss edition (Archiv: 29. November 2026, n8n)
+# Who would AI vote for? Swiss edition (archive: 29 November 2026, n8n)
 
-> Archiviert. Die Rohdaten und Argumente liegen hier in
-> [`swiss-wahllm-export/`](swiss-wahllm-export/), nicht unter `data/` und
-> `responses/api_experiments/` wie unten genannt. Das aktuelle Setup steht im
-> [README im Hauptordner](../../README.md).
+> Archived (original text below, in German). The raw data and arguments are in
+> [`swiss-wahllm-export/`](swiss-wahllm-export/), not under `data/` and
+> `responses/api_experiments/` as stated below. The current setup is described
+> in the [main README](../../README.md).
 
 Wie würden Sprachmodelle über Schweizer Vorlagen abstimmen? Und wie viel
 Unsicherheit steckt hinter einer scheinbar klaren KI-Antwort? Angeregt durch
