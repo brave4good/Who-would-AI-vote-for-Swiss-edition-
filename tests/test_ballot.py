@@ -99,7 +99,9 @@ def test_february_experiments_build_valid_requests(name):
         req = build_request(task, p, m)
         if m.resolved_backend == "openrouter":
             prov = req["provider"]
-            assert prov["allow_fallbacks"] is False and prov["zdr"] is True
+            # Opus 5.6 is not offered under zero data retention; every other model must be
+            assert prov["allow_fallbacks"] is False
+            assert prov["zdr"] is (not m.model.startswith("anthropic/claude-opus-5.6"))
             assert prov["data_collection"] == "deny" and len(prov["only"]) == 1
 
 
